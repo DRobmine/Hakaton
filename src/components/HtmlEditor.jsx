@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Play, RefreshCw, Download, Copy, Eye, Code2, Palette } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 
 export default function HtmlEditor() {
   const [htmlCode, setHtmlCode] = useState(`<!DOCTYPE html>
@@ -59,10 +60,11 @@ export default function HtmlEditor() {
 </body>
 </html>`)
   
-  const [isRunning, setIsRunning] = useState(false)
+ const [isRunning, setIsRunning] = useState(false)
   const [lastUpdate, setLastUpdate] = useState(Date.now())
   const [isMobile, setIsMobile] = useState(false)
   const iframeRef = useRef(null)
+  const { t } = useTranslation()
 
   // Check screen size on mount and resize
   useEffect(() => {
@@ -130,11 +132,11 @@ export default function HtmlEditor() {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>New HTML Page</title>
+    <title>${t('newHtmlPageTitle')}</title>
 </head>
 <body>
-    <h1>Hello World!</h1>
-    <p>Start creating your HTML here...</p>
+    <h1>${t('helloWorld')}</h1>
+    <p>${t('startCreatingHtml')}</p>
 </body>
 </html>`)
   }
@@ -150,10 +152,10 @@ export default function HtmlEditor() {
         <div className="flex-1 min-w-0">
           <h2 className="text-xl sm:text-2xl font-bold flex items-center space-x-2">
             <Code2 className="w-5 h-5 sm:w-6 sm:h-6 text-blue-600 dark:text-blue-400" />
-            <span className="truncate">HTML Live Editor</span>
+            <span className="truncate">{t('htmlLiveEditor')}</span>
           </h2>
           <p className="text-gray-600 dark:text-gray-400 mt-1 text-sm sm:text-base">
-            Write HTML code and see instant results
+            {t('htmlEditorDescription')}
           </p>
         </div>
         
@@ -163,10 +165,10 @@ export default function HtmlEditor() {
               ? 'bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-300' 
               : 'bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-300'
           } animate-pulse`}>
-            {isRunning ? "Running..." : "Live"}
+            {isRunning ? t('running') : t('live')}
           </div>
           <span className="text-xs text-gray-500 dark:text-gray-400 hidden sm:block">
-            Updated: {new Date(lastUpdate).toLocaleTimeString()}
+            {t('updated')}: {new Date(lastUpdate).toLocaleTimeString()}
           </span>
         </div>
       </motion.div>
@@ -183,7 +185,7 @@ export default function HtmlEditor() {
           className="flex items-center space-x-2 px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-sm sm:text-base"
         >
           <Play className="w-4 h-4" />
-          <span className="hidden xs:inline">Run Code</span>
+          <span className="hidden xs:inline">{t('runCode')}</span>
         </button>
         
         <button 
@@ -191,7 +193,7 @@ export default function HtmlEditor() {
           className="flex items-center space-x-2 px-3 py-2 border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-800 rounded-lg font-medium transition-colors text-sm sm:text-base"
         >
           <RefreshCw className="w-4 h-4" />
-          <span className="hidden sm:inline">Reset</span>
+          <span className="hidden sm:inline">{t('reset')}</span>
         </button>
         
         <button 
@@ -199,7 +201,7 @@ export default function HtmlEditor() {
           className="flex items-center space-x-2 px-3 py-2 border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-800 rounded-lg font-medium transition-colors text-sm sm:text-base"
         >
           <Copy className="w-4 h-4" />
-          <span className="hidden sm:inline">Copy</span>
+          <span className="hidden sm:inline">{t('copy')}</span>
         </button>
         
         <button 
@@ -207,7 +209,7 @@ export default function HtmlEditor() {
           className="flex items-center space-x-2 px-3 py-2 border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-800 rounded-lg font-medium transition-colors text-sm sm:text-base"
         >
           <Download className="w-4 h-4" />
-          <span className="hidden sm:inline">Download</span>
+          <span className="hidden sm:inline">{t('download')}</span>
         </button>
       </motion.div>
 
@@ -226,7 +228,7 @@ export default function HtmlEditor() {
             <div className="p-4 border-b border-gray-200 dark:border-gray-700">
               <h3 className="text-lg font-semibold flex items-center space-x-2">
                 <Code2 className="w-5 h-5" />
-                <span>HTML Code</span>
+                <span>{t('htmlCode')}</span>
               </h3>
             </div>
             <div className="p-0 h-[calc(100%-80px)]">
@@ -234,7 +236,7 @@ export default function HtmlEditor() {
                 value={htmlCode}
                 onChange={(e) => setHtmlCode(e.target.value)}
                 className="w-full h-full p-4 font-mono text-sm bg-gray-50 dark:bg-gray-900 border-0 resize-none focus:outline-none focus:ring-2 focus:ring-blue-500 rounded-b-lg"
-                placeholder="Write your HTML code here..."
+                placeholder={t('writeHtmlPlaceholder')}
                 spellCheck={false}
               />
             </div>
@@ -252,7 +254,7 @@ export default function HtmlEditor() {
             <div className="p-4 border-b border-gray-200 dark:border-gray-700">
               <h3 className="text-lg font-semibold flex items-center space-x-2">
                 <Eye className="w-5 h-5" />
-                <span>Live Preview</span>
+                <span>{t('livePreview')}</span>
                 <AnimatePresence>
                   {isRunning && (
                     <motion.div
@@ -271,7 +273,7 @@ export default function HtmlEditor() {
                 srcDoc={htmlCode}
                 className="w-full h-full border-0 bg-white rounded-b-lg"
                 sandbox="allow-scripts"
-                title="HTML Preview"
+                title={t('htmlPreviewTitle')}
               />
             </div>
           </div>
@@ -288,30 +290,30 @@ export default function HtmlEditor() {
           <div className="mb-4">
             <h3 className="text-lg font-semibold flex items-center space-x-2">
               <Palette className="w-5 h-5" />
-              <span>💡 HTML Tips</span>
+              <span>{t('htmlTips')}</span>
             </h3>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
             <div>
-              <h4 className="font-semibold mb-2 text-sm sm:text-base">🏗️ Structure Elements:</h4>
+              <h4 className="font-semibold mb-2 text-sm sm:text-base">{t('structureElements')}</h4>
               <ul className="space-y-1 text-gray-600 dark:text-gray-400 text-xs sm:text-sm">
-                <li>• &lt;html&gt; - Root element</li>
-                <li>• &lt;head&gt; - Metadata</li>
-                <li>• &lt;body&gt; - Visible content</li>
-                <li>• &lt;div&gt; - Generic container</li>
-                <li>• &lt;section&gt; - Content section</li>
-                <li>• &lt;header&gt; - Header content</li>
+                <li>• &lt;html&gt; - {t('rootElement')}</li>
+                <li>• &lt;head&gt; - {t('metadata')}</li>
+                <li>• &lt;body&gt; - {t('visibleContent')}</li>
+                <li>• &lt;div&gt; - {t('genericContainer')}</li>
+                <li>• &lt;section&gt; - {t('contentSection')}</li>
+                <li>• &lt;header&gt; - {t('headerContent')}</li>
               </ul>
             </div>
             <div>
-              <h4 className="font-semibold mb-2 text-sm sm:text-base">🎨 Styling & Scripts:</h4>
+              <h4 className="font-semibold mb-2 text-sm sm:text-base">{t('stylingScripts')}</h4>
               <ul className="space-y-1 text-gray-600 dark:text-gray-400 text-xs sm:text-sm">
-                <li>• Use &lt;style&gt; tags for CSS</li>
-                <li>• class="name" for styling</li>
-                <li>• id="name" for unique elements</li>
-                <li>• Inline styles with style=""</li>
-                <li>• &lt;script&gt; for JavaScript</li>
-                <li>• &lt;link&gt; for external CSS</li>
+                <li>• {t('useStyleTags')}</li>
+                <li>• {t('classForStyling')}</li>
+                <li>• {t('idForUnique')}</li>
+                <li>• {t('inlineStyles')}</li>
+                <li>• {t('scriptForJs')}</li>
+                <li>• {t('linkForExternal')}</li>
               </ul>
             </div>
           </div>

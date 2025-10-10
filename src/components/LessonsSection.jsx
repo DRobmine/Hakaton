@@ -13,6 +13,7 @@ import {
   Moon,
   Sun
 } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 
 // HTML Elements focused lessons data
 const lessonsData = [
@@ -698,6 +699,7 @@ export default function LessonsSection() {
   const [completedLessons, setCompletedLessons] = useState([])
   const [currentLesson, setCurrentLesson] = useState(1)
   const [darkMode, setDarkMode] = useState(true)
+  const { t } = useTranslation()
 
   useEffect(() => {
     // Simulate loading
@@ -744,7 +746,7 @@ export default function LessonsSection() {
       <div className={`border-b ${darkMode ? 'border-gray-700' : 'border-gray-200'}`}>
         <div className="container mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
-            <h1 className="text-2xl font-bold">HTML Elements Course</h1>
+            <h1 className="text-2xl font-bold">{t('htmlElementsCourse')}</h1>
             <button
               onClick={() => setDarkMode(!darkMode)}
               className={`p-2 rounded-lg transition-colors ${
@@ -767,14 +769,14 @@ export default function LessonsSection() {
             : 'bg-gradient-to-r from-blue-50 to-purple-50 border-blue-200'
         }`}>
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-xl font-bold">Your Learning Progress</h3>
+            <h3 className="text-xl font-bold">{t('learningProgress')}</h3>
             <span className={`flex items-center gap-2 px-3 py-1 rounded-full text-sm font-medium border ${
               darkMode 
                 ? 'bg-gray-700 border-gray-600' 
                 : 'bg-white border-gray-300'
             }`}>
               <Trophy className="w-4 h-4" />
-              {completedCount}/{totalLessons} completed
+              {completedCount}/{totalLessons} {t('completed')}
             </span>
           </div>
           
@@ -789,7 +791,7 @@ export default function LessonsSection() {
           </div>
           
           <p className={`text-sm ${darkMode ? 'text-gray-400' : 'text-gray-600'}`}>
-            {progress === 100 ? '🎉 Course completed!' : `Keep going! ${Math.round(progress)}% complete`}
+            {progress === 100 ? t('courseCompleted') : t('keepGoingProgress', { progress: Math.round(progress) })}
           </p>
         </div>
 
@@ -804,7 +806,7 @@ export default function LessonsSection() {
               }`}>
                 <h2 className="flex items-center gap-2 text-lg font-semibold">
                   <BookOpen className="w-5 h-5" />
-                  Course Content
+                  {t('courseContent')}
                 </h2>
               </div>
               <div className="p-4 space-y-2 max-h-[600px] overflow-y-auto">
@@ -852,7 +854,7 @@ export default function LessonsSection() {
                       
                       <h4 className="font-semibold text-sm mb-1">{lesson.title}</h4>
                       <span className={`inline-block px-2 py-1 rounded-full text-xs font-medium ${getDifficultyTextColor(lesson.difficulty)}`}>
-                        {lesson.difficulty}
+                        {t(lesson.difficulty)}
                       </span>
                     </motion.div>
                   )
@@ -872,11 +874,11 @@ export default function LessonsSection() {
                 }`}>
                   <div className="flex items-center justify-between">
                     <h1 className="text-2xl font-bold">
-                      Lesson {selectedLesson.id}: {selectedLesson.title}
+                      {t('lessonNumber', { number: selectedLesson.id })}: {selectedLesson.title}
                     </h1>
                     <div className="flex items-center gap-2">
                       <span className={`px-3 py-1 rounded-full text-sm font-medium ${getDifficultyTextColor(selectedLesson.difficulty)}`}>
-                        {selectedLesson.difficulty}
+                        {t(selectedLesson.difficulty)}
                       </span>
                       <span className={`flex items-center gap-1 px-3 py-1 rounded-full text-sm border ${
                         darkMode ? 'border-gray-600' : 'border-gray-300'
@@ -900,7 +902,7 @@ export default function LessonsSection() {
                     <div className="space-y-3">
                       <h4 className="font-semibold flex items-center space-x-2">
                         <Code className="w-4 h-4" />
-                        <span>HTML Code Example</span>
+                        <span>{t('htmlCodeExample')}</span>
                       </h4>
                       <pre className={`p-4 rounded-lg overflow-x-auto text-sm border ${
                         darkMode 
@@ -917,7 +919,7 @@ export default function LessonsSection() {
                     <div className="space-y-3">
                       <h4 className="font-semibold flex items-center space-x-2">
                         <FileText className="w-4 h-4" />
-                        <span>Key Elements & Attributes</span>
+                        <span>{t('keyElementsAttributes')}</span>
                       </h4>
                       <div 
                         className={`p-4 rounded-lg border prose prose-sm max-w-none ${
@@ -948,7 +950,7 @@ export default function LessonsSection() {
                         setSelectedLesson(prev)
                       }}
                     >
-                      Previous
+                      {t('previous')}
                     </button>
 
                     <button
@@ -963,10 +965,10 @@ export default function LessonsSection() {
                       {isLessonCompleted(selectedLesson.id) ? (
                         <span className="flex items-center gap-2">
                           <CheckCircle className="w-4 h-4" />
-                          Completed
+                          {t('completed')}
                         </span>
                       ) : (
-                        'Mark Complete'
+                        t('markComplete')
                       )}
                     </button>
 
@@ -984,7 +986,7 @@ export default function LessonsSection() {
                           : 'bg-blue-600 hover:bg-blue-700'
                       }`}
                     >
-                      Next Lesson
+                      {t('nextLesson')}
                       <ChevronRight className="w-4 h-4" />
                     </button>
                   </div>
@@ -997,14 +999,14 @@ export default function LessonsSection() {
               }`}>
                 <div className={`text-center ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
                   <BookOpen className="w-16 h-16 mx-auto mb-4" />
-                  <h3 className="text-xl font-semibold mb-2">Welcome to HTML Elements Course</h3>
-                  <p className="mb-4">Learn about different HTML elements and how to use them effectively</p>
+                  <h3 className="text-xl font-semibold mb-2">{t('welcomeToHtmlCourse')}</h3>
+                  <p className="mb-4">{t('htmlCourseDescription')}</p>
                   <button 
                     onClick={() => setSelectedLesson(lessons[0])}
                     disabled={lessons.length === 0}
                     className="px-6 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
-                    Start First Lesson
+                    {t('startFirstLesson')}
                   </button>
                 </div>
               </div>

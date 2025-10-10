@@ -15,6 +15,7 @@ import {
   Type,
   Zap
 } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 
 // CSS focused lessons data
 const cssLessonsData = [
@@ -1228,6 +1229,7 @@ export default function CSSLessonsSection() {
   const [selectedLesson, setSelectedLesson] = useState(null)
   const [completedLessons, setCompletedLessons] = useState([])
   const [currentLesson, setCurrentLesson] = useState(1)
+  const { t } = useTranslation()
 
   useEffect(() => {
     // Simulate loading
@@ -1273,10 +1275,10 @@ export default function CSSLessonsSection() {
       {/* Progress Section */}
       <div className="bg-gradient-to-r from-purple-50 to-pink-50 dark:from-purple-900/20 dark:to-pink-900/20 border border-purple-200 dark:border-purple-800 rounded-lg p-6">
         <div className="flex items-center justify-between mb-4">
-          <h3 className="text-xl font-bold dark:text-white">Your CSS Learning Progress</h3>
+          <h3 className="text-xl font-bold dark:text-white">{t('cssLearningProgress')}</h3>
           <span className="flex items-center gap-2 px-3 py-1 bg-white dark:bg-gray-800 rounded-full text-sm font-medium border dark:border-gray-700">
             <Trophy className="w-4 h-4" />
-            {completedCount}/{totalLessons} completed
+            {completedCount}/{totalLessons} {t('completed')}
           </span>
         </div>
         
@@ -1289,7 +1291,7 @@ export default function CSSLessonsSection() {
         </div>
         
         <p className="text-sm text-gray-600 dark:text-gray-400">
-          {progress === 100 ? '🎉 CSS Course completed!' : `Keep going! ${Math.round(progress)}% complete`}
+          {progress === 100 ? t('cssCourseCompleted') : t('keepGoingProgress', { progress: Math.round(progress) })}
         </p>
       </div>
 
@@ -1300,7 +1302,7 @@ export default function CSSLessonsSection() {
             <div className="p-4 border-b border-gray-200 dark:border-gray-700">
               <h2 className="flex items-center gap-2 text-lg font-semibold dark:text-white">
                 <Palette className="w-5 h-5" />
-                CSS Styling Course
+                {t('cssStylingCourse')}
               </h2>
             </div>
             <div className="p-4 space-y-2 max-h-[600px] overflow-y-auto">
@@ -1342,7 +1344,7 @@ export default function CSSLessonsSection() {
                     
                     <h4 className="font-semibold text-sm mb-1 dark:text-gray-200">{lesson.title}</h4>
                     <span className={`inline-block px-2 py-1 rounded-full text-xs font-medium ${getDifficultyTextColor(lesson.difficulty)}`}>
-                      {lesson.difficulty}
+                      {t(lesson.difficulty)}
                     </span>
                   </motion.div>
                 )
@@ -1358,11 +1360,11 @@ export default function CSSLessonsSection() {
               <div className="p-6 border-b border-gray-200 dark:border-gray-700">
                 <div className="flex items-center justify-between">
                   <h1 className="text-2xl font-bold dark:text-white">
-                    Lesson {selectedLesson.id}: {selectedLesson.title}
+                    {t('lessonNumber', { number: selectedLesson.id })}: {selectedLesson.title}
                   </h1>
                   <div className="flex items-center gap-2">
                     <span className={`px-3 py-1 rounded-full text-sm font-medium ${getDifficultyTextColor(selectedLesson.difficulty)}`}>
-                      {selectedLesson.difficulty}
+                      {t(selectedLesson.difficulty)}
                     </span>
                     <span className="flex items-center gap-1 px-3 py-1 border border-gray-300 dark:border-gray-600 rounded-full text-sm dark:text-gray-300">
                       <Clock className="w-3 h-3" />
@@ -1384,7 +1386,7 @@ export default function CSSLessonsSection() {
                   <div className="space-y-3">
                     <h4 className="font-semibold flex items-center space-x-2 dark:text-white">
                       <Code className="w-4 h-4" />
-                      <span>CSS Code Example</span>
+                      <span>{t('cssCodeExample')}</span>
                     </h4>
                     <pre className="bg-gray-900 dark:bg-gray-800 text-gray-100 p-4 rounded-lg overflow-x-auto text-sm border dark:border-gray-700">
                       <code>{selectedLesson.cssCode}</code>
@@ -1397,7 +1399,7 @@ export default function CSSLessonsSection() {
                   <div className="space-y-3">
                     <h4 className="font-semibold flex items-center space-x-2 dark:text-white">
                       <FileText className="w-4 h-4" />
-                      <span>Key Properties & Concepts</span>
+                      <span>{t('keyPropertiesConcepts')}</span>
                     </h4>
                     <div 
                       className="bg-purple-50 dark:bg-purple-900/20 p-4 rounded-lg border border-purple-200 dark:border-purple-800 prose prose-sm max-w-none dark:prose-invert"
@@ -1420,7 +1422,7 @@ export default function CSSLessonsSection() {
                       setSelectedLesson(prev)
                     }}
                   >
-                    Previous
+                    {t('previous')}
                   </button>
 
                   <button
@@ -1435,10 +1437,10 @@ export default function CSSLessonsSection() {
                     {isLessonCompleted(selectedLesson.id) ? (
                       <span className="flex items-center gap-2">
                         <CheckCircle className="w-4 h-4" />
-                        Completed
+                        {t('completed')}
                       </span>
                     ) : (
-                      'Mark Complete'
+                      t('markComplete')
                     )}
                   </button>
 
@@ -1456,7 +1458,7 @@ export default function CSSLessonsSection() {
                         : 'bg-purple-600 hover:bg-purple-700'
                     }`}
                   >
-                    Next Lesson
+                    {t('nextLesson')}
                     <ChevronRight className="w-4 h-4" />
                   </button>
                 </div>
@@ -1467,14 +1469,14 @@ export default function CSSLessonsSection() {
             <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-sm h-[400px] flex items-center justify-center">
               <div className="text-center text-gray-500 dark:text-gray-400">
                 <Palette className="w-16 h-16 mx-auto mb-4" />
-                <h3 className="text-xl font-semibold mb-2 dark:text-white">Welcome to CSS Styling Course</h3>
-                <p className="mb-4">Learn how to style and layout web pages with modern CSS techniques</p>
+                <h3 className="text-xl font-semibold mb-2 dark:text-white">{t('welcomeToCssCourse')}</h3>
+                <p className="mb-4">{t('cssCourseDescription')}</p>
                 <button 
                   onClick={() => setSelectedLesson(lessons[0])}
                   disabled={lessons.length === 0}
                   className="px-6 py-2 bg-purple-600 text-white rounded-lg font-medium hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  Start First Lesson
+                  {t('startFirstLesson')}
                 </button>
               </div>
             </div>

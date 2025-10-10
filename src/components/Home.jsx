@@ -32,6 +32,23 @@ import AdminPanel from './AdminPanel'
 import BarChart from './Chart'
 import CSSLessonsSection from './CssLanguage'
 import HtmlSuperAnimatedTest from './Soat'
+import axiosInstance from '../axios/axiosInstanse'
+import {Button} from './ui/button'
+import i18next from "i18next"
+import { initReactI18next, useTranslation } from "react-i18next";
+import ru from './locale/ru'
+import uz from './locale/uz'
+import en from './locale/en'
+
+i18next.use(initReactI18next).init({
+  resources: {
+    ru: { translation: ru },
+    uz: { translation: uz },
+    en: { translation: en },
+  },
+  lng: "en",
+  fallbackLng: "en",
+});
 
 export default function App() {
   const [theme, setTheme] = useState('dark')
@@ -42,9 +59,15 @@ export default function App() {
   const [activeTab, setActiveTab] = useState('editor')
   const [showBar, setShowBar] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [openLang, setOpenLang] = useState(false)
 
-  const { register: loginRegister, handleSubmit: handleLoginSubmit, formState: { errors: loginErrors } } = useForm()
-  const { register: signupRegister, handleSubmit: handleSignupSubmit, formState: { errors: signupErrors } } = useForm()
+  const {register, handleSubmit, reset, formState:{errors}} = useForm()
+
+  const changeLanguage = (lng) => {
+    i18next.changeLanguage(lng);
+  };
+
+  const { t } = useTranslation();
 
   useEffect(() => {
     setMounted(true)
@@ -76,48 +99,37 @@ export default function App() {
     setTheme(theme === 'dark' ? 'light' : 'dark')
   }
 
-  const onLogin = async (data) => {
-    try {
-      // Simulate API call - replace with actual API
-      const mockUser = {
-        id: 1,
-        username: data.username,
-        email: 'user@example.com',
-        role: data.username === 'Bekzod' ? 'admin' : 'user'
-      }
-      
-      localStorage.setItem('htmlhub_token', 'mock_jwt_token')
-      localStorage.setItem('htmlhub_user', JSON.stringify(mockUser))
-      setCurrentUser(mockUser)
-      setShowAuth(false)
-    } catch (error) {
-      console.error('Login error:', error)
-      alert('Login failed. Please try again.')
-    }
+  const onSubmit = async (data) => {
+    const res = await axiosInstance.post('/auth/login', data)
+    const userData = res.data.checkUser
+    reset()
+    // Use role instead of admin
+    userData.role = data.login === 'Bekzod' ? 'admin' : 'user'
+    console.log(res.data.checkUser.login);
+    
+    localStorage.setItem('htmlhub_token', res.data.token)
+    localStorage.setItem('htmlhub_userId', res.data.checkUser._id)
+    localStorage.setItem('htmlhub_user', JSON.stringify(userData))
+    setCurrentUser(userData)
+    setShowAuth(false)
   }
 
-  const onSignup = async (data) => {
-    try {
-      // Simulate API call - replace with actual API
-      const mockUser = {
-        id: Date.now(),
-        username: data.username,
-        email: data.email,
-        role: 'user'
-      }
-      
-      localStorage.setItem('htmlhub_token', 'mock_jwt_token')
-      localStorage.setItem('htmlhub_user', JSON.stringify(mockUser))
-      setCurrentUser(mockUser)
-      setShowAuth(false)
-    } catch (error) {
-      console.error('Registration error:', error)
-      alert('Registration failed. Please try again.')
-    }
+  const onRegister = async (data) => {
+    // Simulate API call - replace with actual API
+    const res = await axiosInstance.post('/auth/register', data)
+    const userData = res.data.user
+    userData.role = data.login === 'Bekzod' ? 'admin' : 'user'
+    reset()
+    localStorage.setItem('htmlhub_token', res.data.token)
+    localStorage.setItem('htmlhub_userId', res.data.user._id)
+    localStorage.setItem('htmlhub_user', JSON.stringify(userData))
+    setCurrentUser(userData)
+    setShowAuth(false)
   }
 
   const logout = () => {
     localStorage.removeItem('htmlhub_token')
+    localStorage.removeItem('htmlhub_userId')
     localStorage.removeItem('htmlhub_user')
     setCurrentUser(null)
     setMobileMenuOpen(false)
@@ -151,12 +163,66 @@ export default function App() {
             >
               <Code className="h-6 w-6 sm:h-8 sm:w-8 text-blue-600 dark:text-blue-400" />
               <h1 className="text-xl sm:text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 dark:from-blue-400 dark:to-purple-400 bg-clip-text text-transparent">
-                HTML Hub
+                {t('appTitle')}
               </h1>
             </motion.div>
-            
+
             {/* Desktop Navigation */}
             <div className="hidden sm:flex items-center space-x-4">
+              <button onClick={() => setOpenLang(!openLang)}>
+                <Globe className="w-4 h-4 cursor-pointer" />
+              </button>
+              {openLang && (
+                <div className="absolute top-10 right-65 mt-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg shadow-lg z-50 min-w-32 py-1">
+                  <button
+                    onClick={() => {
+                      changeLanguage('en');
+                      setOpenLang(false);
+                    }}
+                    className={`w-full flex items-center space-x-2 px-3 py-2 text-left hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors duration-200 text-sm ${
+                      i18next.language === 'en' ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400' : ''
+                    }`}
+                  >
+                    <span>🇺🇸</span>
+                    <span>ENGLISH</span>
+                    {i18next.language === 'en' && (
+                      <div className="w-2 h-2 bg-blue-600 rounded-full ml-auto" />
+                    )}
+                  </button>
+                  
+                  <button
+                    onClick={() => {
+                      changeLanguage('ru');
+                      setOpenLang(false);
+                    }}
+                    className={`w-full flex items-center space-x-2 px-3 py-2 text-left hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors duration-200 text-sm ${
+                      i18next.language === 'ru' ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400' : ''
+                    }`}
+                  >
+                    <span>🇷🇺</span>
+                    <span>RUSSIAN</span>
+                    {i18next.language === 'ru' && (
+                      <div className="w-2 h-2 bg-blue-600 rounded-full ml-auto" />
+                    )}
+                  </button>
+                  
+                  <button
+                    onClick={() => {
+                      changeLanguage('uz');
+                      setOpenLang(false);
+                    }}
+                    className={`w-full flex items-center space-x-2 px-3 py-2 text-left hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors duration-200 text-sm ${
+                      i18next.language === 'uz' ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400' : ''
+                    }`}
+                  >
+                    <span>🇺🇿</span>
+                    <span>UZBEK</span>
+                    {i18next.language === 'uz' && (
+                      <div className="w-2 h-2 bg-blue-600 rounded-full ml-auto" />
+                    )}
+                  </button>
+                </div>
+              )}
               <button
                 className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors duration-200"
                 onClick={toggleTheme}
@@ -172,14 +238,14 @@ export default function App() {
                       : 'bg-blue-100 dark:bg-blue-900/50 text-blue-800 dark:text-blue-300 border-blue-300 dark:border-blue-800'
                   }`}>
                     {isAdmin ? <Shield className="w-3 h-3 mr-1" /> : <User className="w-3 h-3 mr-1" />}
-                    {currentUser.username}
+                    {currentUser.login}
                   </span>
                   <button 
                     className="flex items-center px-3 py-1 border border-gray-300 dark:border-gray-700 rounded-lg text-sm hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors duration-200"
                     onClick={logout}
                   >
                     <LogOut className="w-3 h-3 mr-1" />
-                    <span className="hidden sm:inline">Logout</span>
+                    <span className="hidden sm:inline">{t('logout')}</span>
                   </button>
                 </div>
               ) : (
@@ -188,7 +254,7 @@ export default function App() {
                   onClick={() => setShowAuth(true)}
                 >
                   <LogIn className="w-4 h-4 mr-2" />
-                  <span className="hidden sm:inline">Login</span>
+                  <span className="hidden sm:inline">{t('login')}</span>
                 </button>
               )}
             </div>
@@ -231,14 +297,14 @@ export default function App() {
                           : 'bg-blue-100 dark:bg-blue-900/50 text-blue-800 dark:text-blue-300 border-blue-300 dark:border-blue-800'
                       }`}>
                         {isAdmin ? <Shield className="w-3 h-3 mr-1" /> : <User className="w-3 h-3 mr-1" />}
-                        {currentUser.username}
+                        {currentUser.login}
                       </span>
                       <button 
                         className="flex items-center px-3 py-1 border border-gray-300 dark:border-gray-700 rounded-lg text-sm hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors duration-200"
                         onClick={logout}
                       >
                         <LogOut className="w-3 h-3 mr-1" />
-                        Logout
+                        {t('logout')}
                       </button>
                     </div>
                     
@@ -253,7 +319,7 @@ export default function App() {
                         }`}
                       >
                         <Code className="w-4 h-4" />
-                        <span>Editor</span>
+                        <span>{t('editor')}</span>
                       </button>
                       
                       <button 
@@ -265,7 +331,7 @@ export default function App() {
                         }`}
                       >
                         <BookOpen className="w-4 h-4" />
-                        <span>Lessons</span>
+                        <span>{t('lessons')}</span>
                       </button>
                       
                       <button 
@@ -277,7 +343,7 @@ export default function App() {
                         }`}
                       >
                         <BookOpen className="w-4 h-4" />
-                        <span>CSS</span>
+                        <span>{t('cssLessons')}</span>
                       </button>
                       
                       <button 
@@ -289,7 +355,7 @@ export default function App() {
                         }`}
                       >
                         <Trophy className="w-4 h-4" />
-                        <span>Challenges</span>
+                        <span>{t('challenges')}</span>
                       </button>
 
                       {isAdmin && (
@@ -302,7 +368,7 @@ export default function App() {
                           }`}
                         >
                           <Shield className="w-4 h-4" />
-                          <span>Admin</span>
+                          <span>{t('admin')}</span>
                         </button>
                       )}
                     </div>
@@ -316,7 +382,7 @@ export default function App() {
                     }}
                   >
                     <LogIn className="w-4 h-4 mr-2" />
-                    Login
+                    {t('login')}
                   </button>
                 )}
               </div>
@@ -345,7 +411,7 @@ export default function App() {
                   }`}
                 >
                   <Code className="w-4 h-4" />
-                  <span>Editor</span>
+                  <span>{t('editor')}</span>
                 </button>
                 
                 <button 
@@ -357,7 +423,7 @@ export default function App() {
                   }`}
                 >
                   <BookOpen className="w-4 h-4" />
-                  <span>Lessons</span>
+                  <span>{t('lessons')}</span>
                 </button>
                 <button 
                   onClick={() => setActiveTab('css lessons')}
@@ -368,7 +434,7 @@ export default function App() {
                   }`}
                 >
                   <BookOpen className="w-4 h-4" />
-                  <span>CSS Lessons</span>
+                  <span>{t('cssLessons')}</span>
                 </button>
                 
                 <button 
@@ -380,7 +446,7 @@ export default function App() {
                   }`}
                 >
                   <Trophy className="w-4 h-4" />
-                  <span>Challenges</span>
+                  <span>{t('challenges')}</span>
                 </button>
 
                 {isAdmin && (
@@ -393,7 +459,7 @@ export default function App() {
                     }`}
                   >
                     <Shield className="w-4 h-4" />
-                    <span>Admin</span>
+                    <span>{t('admin')}</span>
                   </button>
                 )}
               </div>
@@ -427,11 +493,10 @@ export default function App() {
               animate={{ backgroundPosition: ["0% 50%", "100% 50%", "0% 50%"] }}
               transition={{ duration: 3, repeat: Infinity }}
             >
-              Master HTML Interactively
+              {t('heroTitle')}
             </motion.h2>
             <p className="text-lg sm:text-xl text-gray-600 dark:text-gray-400 mb-6 sm:mb-8 max-w-2xl mx-auto px-4">
-              Learn HTML with live coding, structured lessons, and interactive challenges. 
-              Start your web development journey today!
+              {t('heroDescription')}
             </p>
             
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6 mb-8 sm:mb-12 max-w-4xl mx-auto px-4">
@@ -460,8 +525,8 @@ export default function App() {
                   >
                     <Play className="w-8 h-8 sm:w-12 sm:h-12 text-blue-600 dark:text-blue-400 mx-auto mb-3 sm:mb-4" />
                   </motion.div>
-                  <h3 className="text-lg sm:text-xl font-semibold mb-2 text-gray-900 dark:text-white">Live Editor</h3>
-                  <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400">Code and see results instantly with our real-time HTML compiler</p>
+                  <h3 className="text-lg sm:text-xl font-semibold mb-2 text-gray-900 dark:text-white">{t('liveEditor')}</h3>
+                  <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400">{t('liveEditorDesc')}</p>
                   <motion.div 
                     className="absolute top-0 right-0 w-16 h-16 sm:w-20 sm:h-20 bg-blue-400/10 rounded-full"
                     animate={{ 
@@ -501,8 +566,8 @@ export default function App() {
                   >
                     <BookOpen className="w-8 h-8 sm:w-12 sm:h-12 text-purple-600 dark:text-purple-400 mx-auto mb-3 sm:mb-4" />
                   </motion.div>
-                  <h3 className="text-lg sm:text-xl font-semibold mb-2 text-gray-900 dark:text-white">Structured Learning</h3>
-                  <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400">Progress through carefully crafted lessons from basics to advanced</p>
+                  <h3 className="text-lg sm:text-xl font-semibold mb-2 text-gray-900 dark:text-white">{t('structuredLearning')}</h3>
+                  <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400">{t('structuredLearningDesc')}</p>
                   <motion.div 
                     className="absolute bottom-0 left-0 w-full h-1 bg-gradient-to-r from-blue-600 to-purple-600 dark:from-blue-400 dark:to-purple-400"
                     animate={{ 
@@ -542,8 +607,8 @@ export default function App() {
                   >
                     <Trophy className="w-8 h-8 sm:w-12 sm:h-12 text-green-600 dark:text-green-400 mx-auto mb-3 sm:mb-4" />
                   </motion.div>
-                  <h3 className="text-lg sm:text-xl font-semibold mb-2 text-gray-900 dark:text-white">Interactive Challenges</h3>
-                  <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400">Test your skills with coding challenges and quizzes</p>
+                  <h3 className="text-lg sm:text-xl font-semibold mb-2 text-gray-900 dark:text-white">{t('interactiveChallenges')}</h3>
+                  <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400">{t('interactiveChallengesDesc')}</p>
                   <motion.div 
                     className="absolute top-2 right-2"
                     animate={{ 
@@ -588,7 +653,7 @@ export default function App() {
                     }}
                   />
                   <UserPlus className="w-5 h-5 mr-2 relative z-10" />
-                  <span className="relative z-10">Get Started Free</span>
+                  <span className="relative z-10">{t('getStartedFree')}</span>
                 </button>
               </div>
             </motion.div>
@@ -650,15 +715,22 @@ export default function App() {
           >
             <div className="p-4 sm:p-6">
               <div className="flex items-center space-x-2 mb-4">
-                {authMode === 'login' ? <LogIn className="w-5 h-5 text-blue-600 dark:text-blue-400" /> : <UserPlus className="w-5 h-5 text-purple-600 dark:text-purple-400" />}
-                <h3 className="text-lg font-semibold text-gray-900 dark:text-white">{authMode === 'login' ? 'Login' : 'Sign Up'}</h3>
+                {authMode === 'login' ? 
+                  <LogIn className="w-5 h-5 text-blue-600 dark:text-blue-400" /> : 
+                  <UserPlus className="w-5 h-5 text-purple-600 dark:text-purple-400" />
+                }
+                <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+                  {authMode === 'login' ? t('login') : t('signUp')}
+                </h3>
               </div>
               <p className="text-gray-600 dark:text-gray-400 mb-6 text-sm sm:text-base">
                 {authMode === 'login' 
-                  ? 'Enter your credentials to access your learning dashboard' 
-                  : 'Create an account to start learning HTML'}
+                  ? t('enterCredentials') 
+                  : t('createAccount')
+                }
               </p>
               
+              {/* Auth Mode Toggle */}
               <div className="grid grid-cols-2 gap-2 p-1 bg-gray-100 dark:bg-gray-700 rounded-lg mb-6">
                 <button 
                   className={`px-3 sm:px-4 py-2 rounded-md transition-all duration-200 text-sm ${
@@ -667,8 +739,9 @@ export default function App() {
                       : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-200 dark:hover:bg-gray-600'
                   }`}
                   onClick={() => setAuthMode('login')}
+                  type="button"
                 >
-                  Login
+                  {t('login')}
                 </button>
                 <button 
                   className={`px-3 sm:px-4 py-2 rounded-md transition-all duration-200 text-sm ${
@@ -677,120 +750,151 @@ export default function App() {
                       : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-200 dark:hover:bg-gray-600'
                   }`}
                   onClick={() => setAuthMode('signup')}
+                  type="button"
                 >
-                  Sign Up
+                  {t('signUp')}
                 </button>
               </div>
               
+              {/* Login Form */}
               {authMode === 'login' ? (
-                <form onSubmit={handleLoginSubmit(onLogin)} className="space-y-4">
+                <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
                   <div>
-                    <label htmlFor="username" className="block text-sm font-medium mb-2 text-gray-700 dark:text-gray-300">Username</label>
+                    <label htmlFor="login" className="block text-sm font-medium mb-2 text-gray-700 dark:text-gray-300">
+                      {t('username')}
+                    </label>
                     <input 
-                      id="username" 
+                      id="login"
                       type="text"
                       className={`w-full px-3 py-2 bg-white dark:bg-gray-700 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-900 dark:text-white transition-colors duration-200 text-sm ${
-                        loginErrors.username ? 'border-red-500' : 'border-gray-300 dark:border-gray-600'
+                        errors.login ? 'border-red-500' : 'border-gray-300 dark:border-gray-600'
                       }`}
-                      {...loginRegister('username', { required: 'Username is required' })}
+                      placeholder={t('enterUsername')}
+                      {...register('login', { required: true })}
                     />
-                    {loginErrors.username && (
-                      <p className="text-red-500 dark:text-red-400 text-sm mt-1">{loginErrors.username.message}</p>
+                    {errors.login && (
+                      <p className="text-red-500 dark:text-red-400 text-sm mt-1">{errors.login.message}</p>
                     )}
                   </div>
+
                   <div>
-                    <label htmlFor="password" className="block text-sm font-medium mb-2 text-gray-700 dark:text-gray-300">Password</label>
+                    <label htmlFor="password" className="block text-sm font-medium mb-2 text-gray-700 dark:text-gray-300">
+                      {t('password')}
+                    </label>
                     <input 
-                      id="password" 
+                      id="password"
                       type="password"
                       className={`w-full px-3 py-2 bg-white dark:bg-gray-700 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-900 dark:text-white transition-colors duration-200 text-sm ${
-                        loginErrors.password ? 'border-red-500' : 'border-gray-300 dark:border-gray-600'
+                        errors.pwd ? 'border-red-500' : 'border-gray-300 dark:border-gray-600'
                       }`}
-                      {...loginRegister('password', { required: 'Password is required' })}
+                      placeholder="••••••••"
+                      {...register('pwd', { required: true })}
                     />
-                    {loginErrors.password && (
-                      <p className="text-red-500 dark:text-red-400 text-sm mt-1">{loginErrors.password.message}</p>
+                    {errors.pwd && (
+                      <p className="text-red-500 dark:text-red-400 text-sm mt-1">{errors.pwd.message}</p>
                     )}
                   </div>
+
                   <button 
                     type="submit" 
                     className="w-full flex items-center justify-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors duration-200 text-sm sm:text-base"
                   >
                     <LogIn className="w-4 h-4 mr-2" />
-                    Login
+                    {t('login')}
                   </button>
                 </form>
               ) : (
-                <form onSubmit={handleSignupSubmit(onSignup)} className="space-y-4">
+                /* Register Form */
+                <form onSubmit={handleSubmit(onRegister)} className="space-y-4">
                   <div>
-                    <label htmlFor="signup-username" className="block text-sm font-medium mb-2 text-gray-700 dark:text-gray-300">Username</label>
+                    <label htmlFor="username" className="block text-sm font-medium mb-2 text-gray-700 dark:text-gray-300">
+                      {t('username')}
+                    </label>
                     <input 
-                      id="signup-username" 
+                      id="username"
                       type="text"
                       className={`w-full px-3 py-2 bg-white dark:bg-gray-700 border rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 text-gray-900 dark:text-white transition-colors duration-200 text-sm ${
-                        signupErrors.username ? 'border-red-500' : 'border-gray-300 dark:border-gray-600'
+                        errors.username ? 'border-red-500' : 'border-gray-300 dark:border-gray-600'
                       }`}
-                      {...signupRegister('username', { required: 'Username is required' })}
+                      placeholder={t('chooseUsername')}
+                      {...register('login', { 
+                        required: true,
+                        minLength: {
+                          value: 3,
+                          message: t('usernameMinLength')
+                        }
+                      })}
                     />
-                    {signupErrors.username && (
-                      <p className="text-red-500 dark:text-red-400 text-sm mt-1">{signupErrors.username.message}</p>
+                    {errors.login && (
+                      <p className="text-red-500 dark:text-red-400 text-sm mt-1">{errors.login.message}</p>
                     )}
                   </div>
+
                   <div>
-                    <label htmlFor="email" className="block text-sm font-medium mb-2 text-gray-700 dark:text-gray-300">Email</label>
+                    <label htmlFor="email" className="block text-sm font-medium mb-2 text-gray-700 dark:text-gray-300">
+                      {t('email')}
+                    </label>
                     <input 
-                      id="email" 
+                      id="email"
                       type="email"
                       className={`w-full px-3 py-2 bg-white dark:bg-gray-700 border rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 text-gray-900 dark:text-white transition-colors duration-200 text-sm ${
-                        signupErrors.email ? 'border-red-500' : 'border-gray-300 dark:border-gray-600'
+                        errors.email ? 'border-red-500' : 'border-gray-300 dark:border-gray-600'
                       }`}
-                      {...signupRegister('email', { 
-                        required: 'Email is required',
+                      placeholder={t('enterEmail')}
+                      {...register('email', { 
+                        required: true,
                         pattern: {
                           value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
-                          message: 'Invalid email address'
+                          message: t('invalidEmail')
                         }
                       })}
                     />
-                    {signupErrors.email && (
-                      <p className="text-red-500 dark:text-red-400 text-sm mt-1">{signupErrors.email.message}</p>
+                    {errors.email && (
+                      <p className="text-red-500 dark:text-red-400 text-sm mt-1">{errors.email.message}</p>
                     )}
                   </div>
+
                   <div>
-                    <label htmlFor="signup-password" className="block text-sm font-medium mb-2 text-gray-700 dark:text-gray-300">Password</label>
+                    <label htmlFor="register-password" className="block text-sm font-medium mb-2 text-gray-700 dark:text-gray-300">
+                      {t('password')}
+                    </label>
                     <input 
-                      id="signup-password" 
+                      id="register-password"
                       type="password"
                       className={`w-full px-3 py-2 bg-white dark:bg-gray-700 border rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 text-gray-900 dark:text-white transition-colors duration-200 text-sm ${
-                        signupErrors.password ? 'border-red-500' : 'border-gray-300 dark:border-gray-600'
+                        errors.pwd ? 'border-red-500' : 'border-gray-300 dark:border-gray-600'
                       }`}
-                      {...signupRegister('password', { 
-                        required: 'Password is required',
+                      placeholder="••••••••"
+                      {...register('pwd', { 
+                        required: true,
                         minLength: {
                           value: 6,
-                          message: 'Password must be at least 6 characters'
+                          message: t('passwordMinLength')
                         }
                       })}
                     />
-                    {signupErrors.password && (
-                      <p className="text-red-500 dark:text-red-400 text-sm mt-1">{signupErrors.password.message}</p>
+                    {errors.pwd && (
+                      <p className="text-red-500 dark:text-red-400 text-sm mt-1">{errors.pwd.message}</p>
                     )}
                   </div>
+
                   <button 
                     type="submit" 
                     className="w-full flex items-center justify-center px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg transition-colors duration-200 text-sm sm:text-base"
                   >
                     <UserPlus className="w-4 h-4 mr-2" />
-                    Sign Up
+                    {t('signUp')}
                   </button>
                 </form>
               )}
               
+              {/* Cancel Button */}
               <button 
                 className="w-full mt-4 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200 transition-colors duration-200 text-sm sm:text-base"
                 onClick={() => setShowAuth(false)}
+                type="button"
               >
-                Cancel
+                {t('cancel')}
               </button>
             </div>
           </motion.div>
